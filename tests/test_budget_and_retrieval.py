@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from assay.deadline import Deadline
 from assay.domain import Chunk
 from assay.hitl import classify
@@ -14,7 +16,9 @@ def test_stage_budgets_scale_with_the_run_deadline(settings: Settings) -> None:
     assert default.stage_budgets["research"] == 10
     assert longer.stage_budgets["research"] == 20
     # Planning may use slack beyond its own 3 s only when later stages keep their reservations.
-    assert default.stage("plan") == min(default.remaining(), max(3, default.remaining() - 26))
+    # Each call reads the clock again, so the two sides differ by the microseconds between them.
+    slack = min(default.remaining(), max(3, default.remaining() - 26))
+    assert default.stage("plan") == pytest.approx(slack, abs=0.05)
 
 
 def test_stage_budget_never_exceeds_what_is_left(settings: Settings) -> None:
