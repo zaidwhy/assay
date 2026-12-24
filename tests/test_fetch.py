@@ -1,7 +1,9 @@
-"""The fetch tool checks every hop before requesting it. Name lookup and the connection are faked; nothing is sent."""
+"""The fetch tool checks every hop before requesting it. Name lookup and the connection are faked, except
+in the last test, which talks to a server on this machine."""
 
 from __future__ import annotations
 
+import asyncio
 import socket
 
 import httpx
@@ -102,3 +104,33 @@ async def test_the_next_checked_address_is_tried_when_one_is_unreachable(monkeyp
     net.unreachable = {"8.8.8.8"}
     assert (await get("http://site.example/")).text == "hello"
     assert [r.url.host for r in net.requests] == ["8.8.8.8", PUBLIC]
+
+
+async def test_two_names_on_one_address_do_not_share_a_connection(monkeypatch: pytest.MonkeyPatch) -> None:
+    opened = 0
+
+    async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        nonlocal opened
+        opened += 1
+        try:
+            while True:
+                if (await reader.readuntil(b"\r\n\r\n")).startswith(b"GET /first "):
+                    reply = f"HTTP/1.1 302 Found\r\nLocation: http://two.example:{port}/\r\nContent-Length: 0\r\n\r\n"
+                else:
+                    reply = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n\r\nhello"
+                writer.write(reply.encode())
+                await writer.drain()
+        except (asyncio.IncompleteReadError, ConnectionError):
+            writer.close()
+
+    async def local(url: httpx.URL) -> list[str]:
+        return ["127.0.0.1"]
+
+    monkeypatch.setattr(fetch, "_public_addresses", local)
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
+    try:
+        assert (await get(f"http://one.example:{port}/first")).text == "hello"
+    finally:
+        server.close()
+    assert opened == 2

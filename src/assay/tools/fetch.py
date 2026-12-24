@@ -53,7 +53,9 @@ class _PublicOnlyTransport(httpx.AsyncBaseTransport):
     """
 
     def __init__(self) -> None:
-        self._inner = httpx.AsyncHTTPTransport()
+        # No connection reuse: the pool is keyed by address, so two names on one server would share a
+        # connection, and the second name's certificate would never be checked.
+        self._inner = httpx.AsyncHTTPTransport(limits=httpx.Limits(max_keepalive_connections=0))
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         addresses = await _public_addresses(request.url)
