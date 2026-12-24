@@ -1,8 +1,8 @@
 """Report Generator: builds the decision report from surviving claims only.
 
 Key findings are the verified claims verbatim. The model writes the verdict, recommendation and
-risks, and each of those must name the findings it rests on; a line that cites no surviving
-finding is dropped, so no uncited sentence reaches the reader.
+risks. A recommendation or risk that cites no surviving finding is dropped. A verdict that names no
+finding is given finding 1, and open questions are shown without a citation.
 """
 
 from __future__ import annotations

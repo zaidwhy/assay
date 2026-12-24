@@ -111,7 +111,7 @@ POST /research -> Admission (8 running, 32 queued) -> Orchestrator state machine
 | `agents/researcher.py` | sub-query planning through function calling; source gathering under the stage budget |
 | `agents/analyst.py` | claims with chunk ids from the reranked passages |
 | `agents/critic.py` | per-claim verdict, quote, mechanical span check, source reliability |
-| `agents/reporter.py` | the report; any line that cites no surviving finding is dropped |
+| `agents/reporter.py` | the report; a recommendation or risk that cites no surviving finding is dropped. A verdict that names none is given finding 1, and open questions carry no citation |
 | `router.py` | litellm Router over groq, openrouter, ollama; records the answering deployment |
 | `retrieval.py` | BM25, dense, RRF, rerank |
 | `ingest.py` | PDF, DOCX, HTML, Markdown, TXT, CSV to text; structure-aware chunking with offsets |
