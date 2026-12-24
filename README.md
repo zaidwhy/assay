@@ -212,13 +212,14 @@ Four harness runs, 20 questions each, 30 s budget. The first (2026-11-09, result
 answer was in a verified finding for all 14: the floor then asked for 3 supported claims, which
 one-fact questions do not reach. The floor is now 1. It ran on Groq with local Ollama as fallback.
 
-The table holds the three later runs, paced so each model's per-minute quota refills.
+The table holds the three later runs. Runs A and B paused 40 s and 50 s between questions so each
+model's per-minute quota refills; run C did not pause.
 They are reported as they came out, including the second, which ran with the free tier's daily
 quotas nearly spent.
 
 | | Run A, 2026-11-09 22:10 IST | Run B, 2026-11-10 00:25 IST | Run C, 2026-11-11 15:47 IST |
 |---|---|---|---|
-| Chain | Groq `gpt-oss-20b` / `gpt-oss-120b`, OpenRouter Llama 3.x fallback | Groq `gpt-oss-20b` / `gpt-oss-120b` / `qwen3.8-27b` | same as B, fresh daily quota |
+| Chain | Groq `gpt-oss-20b` / `gpt-oss-120b`, OpenRouter Llama 3.x fallback | Groq `gpt-oss-20b` / `gpt-oss-120b` / `qwen3.8-27b` | same as B plus local Ollama as last fallback, fresh daily quota |
 | Code | before the conclusion check | conclusion check, Groq backup model, top 8 passages | B plus the unchecked-claim fixes |
 | Runs within 30 s | 20 of 20 | 20 of 20 | 20 of 20 |
 | Latency p50 / p95 | 16.0 s / 19.8 s | 15.5 s / 22.5 s | 19.2 s / 27.9 s |
