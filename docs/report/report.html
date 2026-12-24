@@ -139,7 +139,7 @@ figcaption { font-size:8.5pt; color:var(--muted); margin-top:4px; }
 <h2>6. Verified on the live deployment</h2>
 <table>
 <tr><th>Check</th><th>Result</th></tr>
-<tr><td>Standard research request, end to end</td><td>10-28 s across every measured run (local and deployed); 12.5 s on the deployed demo after the thread fix</td></tr>
+<tr><td>Standard research request, end to end</td><td>7.0-29.4 s across the 80 stored harness runs; 12.5 s on the deployed demo after the thread fix</td></tr>
 <tr><td>Long document, PDF</td><td>The 77-page Llama 2 paper (13.7 MB) uploaded in 16.4 s as 260,687 characters; "how many tokens were Llama 2 models pretrained on?" answered "2 trillion" in 19.8 s, citing the uploaded file</td></tr>
 <tr><td>Concurrency</td><td>5 simultaneous questions: all accepted and returned within 22 s. 4 of 5 declined because five simultaneous Analyst calls exceed the free tier's per-minute token budget; they say so instead of guessing</td></tr>
 <tr><td>Fallback</td><td>With the primary model's daily budget spent, the Analyst ran on the backup model: 8 claims verified, 2 removed, conclusion check passed, 18.5 s</td></tr>

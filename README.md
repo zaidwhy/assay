@@ -44,7 +44,7 @@ lives in the container, so a run started just before a redeploy is lost.
 | Open-source LLMs | open-weight only: gpt-oss-120b, gpt-oss-20b and Qwen 3.8 27B on Groq, Llama 3.2 3B locally. Groq no longer serves Llama, so Llama is the local fallback rather than the lead | live |
 | Long documents, many formats | PDF, DOCX, HTML, Markdown, TXT, CSV; offset-keeping chunks; 20 MB / 200-page caps | live: the 77-page Llama 2 paper (13.7 MB) uploaded, then "2 trillion tokens" answered citing it |
 | Retries and fallback models | per-call fallback across three Groq models (each has its own rate limit); tools time out, retry once, and fail soft | live: rate-limited calls answered by the backup model, recorded in the trace |
-| 30 s end to end | one deadline per run with stage budgets | live: every run measured 10-28 s; harness below |
+| 30 s end to end | one deadline per run with stage budgets | the 80 stored harness runs took 7.0-29.4 s; harness below |
 | No unsupported claims | claim check, mechanical quote check, abstention floor, conclusion check | live, tests, harness |
 | Concurrent requests, scalable API | async FastAPI, run semaphore and queue cap, 429 with `Retry-After` | live: 5 simultaneous questions all returned in 22 s (4 declined for model capacity on the free tier) |
 
