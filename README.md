@@ -207,7 +207,12 @@ when the run abstains or its verdict rejects the premise in one of the item's la
 
 ### Results
 
-Three harness runs, 20 questions each, 30 s budget, paced so each model's per-minute quota refills.
+Four harness runs, 20 questions each, 30 s budget. The first (2026-11-09, results committed in
+`be8eaf4`) answered 1 of 14 answerable questions and abstained on the other 19 of 20, although a known
+answer was in a verified finding for all 14: the floor then asked for 3 supported claims, which
+one-fact questions do not reach. The floor is now 1. It ran on Groq with local Ollama as fallback.
+
+The table holds the three later runs, paced so each model's per-minute quota refills.
 They are reported as they came out, including the second, which ran with the free tier's daily
 quotas nearly spent.
 
