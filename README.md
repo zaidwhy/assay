@@ -217,7 +217,7 @@ one-fact questions do not reach. The floor is now 1. It ran on Groq with local O
 
 The table holds the three later runs. Runs A and B paused 40 s and 50 s between questions so each
 model's per-minute quota refills; run C did not pause.
-They are reported as they came out, including the second, which ran with the free tier's daily
+They are reported as they came out, including run B, which ran with the free tier's daily
 quotas nearly spent.
 
 | | Run A, 2026-11-09 22:10 IST | Run B, 2026-11-10 00:25 IST | Run C, 2026-11-11 15:47 IST |
