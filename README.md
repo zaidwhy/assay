@@ -188,7 +188,7 @@ model toward internal URLs.
 
 ## Evaluation
 
-Every run is scored automatically and the scores are in `GET /runs/{id}` under `evaluation`:
+Every run that reaches a report is scored automatically (failed and rejected runs are not); the scores are in `GET /runs/{id}` under `evaluation`:
 faithfulness (supported / total claims), citation precision (citations whose chunk contains the
 verified quote / citations), relevance (embedding similarity of report to question, plus an LLM
 grade from 1 to 5 with a reason), structure completeness, source diversity (distinct domains among

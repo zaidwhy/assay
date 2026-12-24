@@ -120,7 +120,7 @@ figcaption { font-size:8.5pt; color:var(--muted); margin-top:4px; }
 </ul>
 
 <h2 class="break">5. Evaluation</h2>
-<p>Every run is scored automatically: faithfulness (supported over judged claims), citation precision, relevance (embedding similarity plus an LLM grade with a reason), structure completeness, source diversity and reliability-weighted evidence. Separately, a harness runs a labelled set through the real pipeline: 14 questions with short known answers and 6 unanswerable or false-premise questions ("What is the name of the fifth moon of Venus?") where the right output is to decline or to reject the premise.</p>
+<p>Every run that reaches a report is scored automatically: faithfulness (supported over judged claims), citation precision, relevance (embedding similarity plus an LLM grade with a reason), structure completeness, source diversity and reliability-weighted evidence. Separately, a harness runs a labelled set through the real pipeline: 14 questions with short known answers and 6 unanswerable or false-premise questions ("What is the name of the fifth moon of Venus?") where the right output is to decline or to reject the premise.</p>
 <table>
 <tr><th></th><th class="n">Run A</th><th class="n">Run B</th><th class="n">Run C</th></tr>
 <tr><td>When, and code state</td><td class="n">9 Nov 22:10, before the conclusion check</td><td class="n">10 Nov 00:25, after it</td><td class="n">11 Nov 15:47, after the fixes</td></tr>
