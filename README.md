@@ -17,6 +17,8 @@ that was checked against the exact passage it cites.
 - **The conclusion is checked too.** Each finding is proven against its passage; a separate check
   then confirms the one-sentence verdict follows from those findings without adding a place,
   number or equivalence they do not state. A verdict that fails it is withheld, with the reason.
+  When the check cannot run, the verdict is shown and the report marks the check as skipped. The
+  recommendation and risks must cite findings but are not checked this way.
 
 ## Live demo
 
