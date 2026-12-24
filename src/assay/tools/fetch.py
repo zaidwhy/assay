@@ -7,7 +7,6 @@ import ipaddress
 import logging
 import socket
 from typing import Any
-from urllib.parse import urlparse
 
 import httpx
 import trafilatura
@@ -17,31 +16,68 @@ from assay.tools import SourceDoc, Tool
 log = logging.getLogger(__name__)
 
 USER_AGENT = "assay-research/0.1 (+https://github.com/zaidwhy)"
+MAX_REDIRECTS = 5
 
 
 class FetchRefused(ValueError):
     """The URL is not something this service will fetch."""
 
 
-async def _ensure_public_host(url: str) -> None:
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https"):
-        raise FetchRefused(f"url scheme must be http or https, got {parsed.scheme!r}")
-    host = parsed.hostname
-    if not host:
+def _is_public(address: str) -> bool:
+    ip = ipaddress.ip_address(address)
+    # ::ffff:127.0.0.1 is the IPv4 loopback written as IPv6; judge the address inside.
+    return (getattr(ip, "ipv4_mapped", None) or ip).is_global
+
+
+async def _public_addresses(url: httpx.URL) -> list[str]:
+    """Every address the URL's host resolves to, or FetchRefused when any of them is not public."""
+    if url.scheme not in ("http", "https"):
+        raise FetchRefused(f"url scheme must be http or https, got {url.scheme!r}")
+    if not url.host:
         raise FetchRefused("url has no host")
     # Page text can steer the model toward internal addresses; refuse anything that is not public.
-    infos = await asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    for info in infos:
-        address = ipaddress.ip_address(info[4][0])
-        if not address.is_global:
-            raise FetchRefused(f"host {host} resolves to non-public address {address}")
+    infos = await asyncio.get_running_loop().getaddrinfo(url.host, None, type=socket.SOCK_STREAM)
+    addresses = list(dict.fromkeys(str(info[4][0]) for info in infos))
+    for address in addresses:
+        if not _is_public(address):
+            raise FetchRefused(f"host {url.host} resolves to non-public address {address}")
+    return addresses
+
+
+class _PublicOnlyTransport(httpx.AsyncBaseTransport):
+    """Checks the host of every request, redirects included, and connects to the address it checked.
+
+    The client sends each redirect hop through its transport, so no hop skips the check. Connecting
+    to the checked address, not the name, means a second lookup cannot give a different answer. The
+    Host header and the TLS certificate check still use the name.
+    """
+
+    def __init__(self) -> None:
+        self._inner = httpx.AsyncHTTPTransport()
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        addresses = await _public_addresses(request.url)
+        for position, address in enumerate(addresses, start=1):
+            pinned = httpx.Request(
+                request.method, request.url.copy_with(host=address), headers=request.headers,
+                stream=request.stream, extensions={**request.extensions, "sni_hostname": request.url.host},
+            )
+            try:
+                return await self._inner.handle_async_request(pinned)
+            except (httpx.ConnectError, httpx.ConnectTimeout):
+                if position == len(addresses):
+                    raise
+        raise FetchRefused(f"host {request.url.host} has no address")
+
+    async def aclose(self) -> None:
+        await self._inner.aclose()
 
 
 async def fetch_page(url: str, *, max_bytes: int, timeout_s: float) -> SourceDoc:
-    await _ensure_public_host(url)
+    # A given transport also turns off proxies from the environment, which would do their own lookup.
     async with httpx.AsyncClient(
-        timeout=timeout_s, follow_redirects=True, headers={"User-Agent": USER_AGENT}
+        transport=_PublicOnlyTransport(), timeout=timeout_s, follow_redirects=True, max_redirects=MAX_REDIRECTS,
+        headers={"User-Agent": USER_AGENT},
     ) as client:
         async with client.stream("GET", url) as response:
             response.raise_for_status()
