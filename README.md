@@ -223,9 +223,10 @@ quotas nearly spent.
 | Mean faithfulness | 0.94 | 0.39 | 0.81 |
 
 What happened between them. Run A exposed the Atlantis failure: a verified finding about a Bronze
-Age city on Thera became "the population of Atlantis is about 30,000". The conclusion check that
-followed is why run B handles all 6 false-premise questions. Run B also exposed two bugs, both
-fixed after it: with the daily quota of `gpt-oss-20b` spent and Qwen over its per-minute cap, 58
+Age city on Thera became "the population of Atlantis is about 30,000". The conclusion check was
+added because of it. Run B does not show that check working: all 6 false-premise questions abstained
+because no claim, or under 60 percent of claims, was supported, and that stops a run before its
+conclusion is checked. Run B exposed two bugs, both fixed after it: with the daily quota of `gpt-oss-20b` spent and Qwen over its per-minute cap, 58
 Critic calls failed for capacity, and those claims were (1) labelled "critic reply was not a valid
 verdict" and (2) counted against the 60 percent share, so runs whose answer was already verified
 abstained. Unchecked claims are now marked `checked: false`, kept out of the report, and left out of
