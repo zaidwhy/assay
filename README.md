@@ -172,7 +172,8 @@ model toward internal URLs.
 - **Approval gate.** A run is high impact when the request says `impact: "high"`, the question hits
   the medical, legal, financial, safety or irreversible keyword list, or the Analyst flags it. It
   stops at `awaiting_approval` with the draft visible. The 30 s budget covers everything up to the
-  gate; after approval the report gets its own 4 s. A run that abstains is never gated.
+  gate; after approval the report gets its own 4 s. A run that abstains on the
+  floor is never gated; an approved run can still abstain if its verdict fails the conclusion check.
 - **Admission.** At most 8 runs execute and 32 more wait; beyond that `POST /research` returns 429
   with `Retry-After`. A run waiting at the approval gate does not hold an execution slot.
 - **Off-topic sources are dropped.** arXiv is offered to the Researcher only when the question
